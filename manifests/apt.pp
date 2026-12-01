@@ -45,14 +45,36 @@ class mariadb_repo::apt (
 
     $distribution = downcase($facts['os']['name'])
 
-    apt::source { "MariaDB-${release}":
-      location => "${mirror}/repo/${release}/${distribution}",
-      key      => {
-        id     => '177F4010FE56CA3336300305F1656F24C74CD1D8',
+    if versioncmp($facts['os']['release']['major'], '13') >= 0 {
+      include apt
+
+      apt::keyring { 'mariadb.asc':
         source => $key,
-      },
-      repos    => 'main',
-      release  => $facts['os']['distro']['codename'],
+      }
+
+      apt::source { "MariaDB-${release}":
+        source_format => 'sources',
+        location      => ["${mirror}/repo/${release}/${distribution}"],
+        keyring       => '/etc/apt/keyrings/mariadb.asc',
+        repos         => ['main'],
+        release       => [$facts['os']['distro']['codename']],
+        require       => Apt::Keyring['mariadb.asc'],
+      }
+
+      file { "${apt::sources_list_d}/MariaDB-${release}.list":
+        ensure => absent,
+        notify => Class['apt::update'],
+      }
+    } else {
+      apt::source { "MariaDB-${release}":
+        location => "${mirror}/repo/${release}/${distribution}",
+        key      => {
+          name   => 'mariadb.asc',
+          source => $key,
+        },
+        repos    => 'main',
+        release  => $facts['os']['distro']['codename'],
+      }
     }
   } else {
     notice("mariadb_repo::apt does not support ${facts['os']['name']}.")

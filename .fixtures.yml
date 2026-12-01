@@ -2,6 +2,8 @@ fixtures:
   forge_modules:
     stdlib: "puppetlabs/stdlib"
     yumrepo_core: "puppetlabs/yumrepo_core"
-    apt: "puppetlabs/apt"
+    apt:
+      repo: "puppetlabs/apt"
+      ref: "11.5.0"
   symlinks:
     mariadb_repo: "#{source_dir}"
