@@ -32,8 +32,11 @@ class mariadb_repo::apt (
       '114': {
         $release = '11.4'
       }
-      '115': {
-        $release = '11.5'
+      '118': {
+        $release = '11.8'
+      }
+      '123': {
+        $release = '12.3'
       }
       default: {
         fail("MariaDB is not supported on version ${version}")
