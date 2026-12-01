@@ -31,7 +31,7 @@ class mariadb_repo::rpm (
 ) {
   if ($facts['os']['family'] == 'RedHat' and $facts['os']['name'] !~ /Fedora|Amazon/) {
     class { 'mariadb_repo::rpm_gpg_key':
-      path   => $path,
+      path => $path,
     }
     $os = $facts['os']['name'] ? {
       'RedHat'     => 'rhel',
